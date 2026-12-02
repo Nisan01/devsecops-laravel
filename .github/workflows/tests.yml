@@ -1,38 +1,90 @@
-name: tests
+
+name: Laravel CI Security Pipeline
 
 on:
   push:
-    branches:
-      - main
+    branches: [main, dev]
   pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  ci:
+  laravel-ci:
+    name: Test and Security Scan
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: database/database.sqlite
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
 
+    steps:
+      # 1. Get source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Setup PHP
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          tools: composer:v2
+          extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # 3. Setup Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      # 4. Install PHP dependencies
+      - name: Install Composer Dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
 
-      - name: Run CI Checks
-        run: composer ci:check
+      # 5. Install frontend dependencies
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      # 6. Prepare Laravel environment
+      - name: Prepare Laravel
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          php artisan key:generate
+
+      # 7. Scan exposed secrets
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 8. Scan PHP dependencies
+      - name: Composer Security Audit
+        run: composer audit
+
+      # 9. Scan JavaScript dependencies
+      - name: NPM Security Audit
+        run: npm audit --audit-level=high
+
+      # 10. Run Laravel tests
+      - name: Run Laravel Tests
+        run: php artisan test
+
+      # 11. Build React + Inertia frontend
+      - name: Build Frontend
+        run: npm run build
+
+      # 12. Save build artifact
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: laravel-frontend-build
+          path: public/build/
+          retention-days: 7
