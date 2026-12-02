@@ -77,7 +77,7 @@ jobs:
       - name: Run Laravel Tests
         run: php artisan test
 
-      # 11. Build React + Inertia frontend
+      
       - name: Build Frontend
         run: npm run build
 
