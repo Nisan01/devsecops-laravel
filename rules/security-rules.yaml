@@ -1,0 +1,59 @@
+rules:
+  - id: weak-md5
+    languages: [python]
+    pattern: hashlib.md5(...)
+    message: "MD5 is insecure, use SHA256 instead."
+    severity: ERROR
+
+  - id: python-hardcoded-password
+    languages: [python]
+    pattern: password = "..."
+    message: "Hardcoded password detected!"
+    severity: WARNING
+
+  - id: js-ts-hardcoded-password
+    languages: [javascript, typescript]
+    pattern-either:
+      - pattern: password = "..."
+      - pattern: let password = "..."
+      - pattern: const password = "..."
+    message: "Hardcoded password detected!"
+    severity: WARNING
+
+  - id: forbid-js-ts-eval
+    languages: [javascript, typescript]
+    pattern: eval(...)
+    message: "Avoid using eval() in JavaScript/TypeScript—it introduces code injection risks."
+    severity: ERROR
+
+  - id: forbid-php-eval-and-shell
+    languages: [php]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: shell_exec(...)
+      - pattern: exec(...)
+      - pattern: passthru(...)
+      - pattern: system(...)
+    message: "Dangerous PHP execution function detected. Avoid dynamic code or shell execution."
+    severity: ERROR
+
+  - id: laravel-avoid-env-outside-config
+    languages: [php]
+    pattern: env(...)
+    paths:
+      exclude:
+        - config/*
+    message: "Do not call env() outside config/ files—use config('...') so config caching works in production."
+    severity: WARNING
+
+  - id: laravel-raw-sql-concatenation
+    languages: [php]
+    patterns:
+      - pattern-either:
+          - pattern: DB::raw($A . $B)
+          - pattern: DB::statement($A . $B)
+          - pattern: DB::unprepared(...)
+      - pattern-not: DB::raw("...")
+      - pattern-not: DB::statement("...")
+    message: "Potential raw SQL injection risk. Use parameter bindings instead of string concatenation."
+    severity: ERROR
