@@ -81,7 +81,8 @@ jobs:
         run: php artisan test
 
       - name: Semgrep Scan 
-        uses: 
+        uses: returntocorp/semgrep-action@v1
+        
 
       # 11. Build Frontend
       - name: Build Frontend
