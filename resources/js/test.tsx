@@ -1,9 +1,4 @@
-function insecure() {
-    // Dangerous: eval
-    eval("console.log('bad')");
-}
-
-function hardcodedPassword2() {
-    let password = "SuperSecret123";
-    return password;
+export function testTsx(userInput: string) {
+  eval(userInput);
+  return <div dangerouslySetInnerHTML={{ __html: userInput }} />;
 }
