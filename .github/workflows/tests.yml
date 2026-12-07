@@ -82,7 +82,9 @@ jobs:
 
       - name: Semgrep Scan 
         uses: returntocorp/semgrep-action@v1
-        
+        with:
+          config: p/php p/security-audit
+
 
       # 11. Build Frontend
       - name: Build Frontend
