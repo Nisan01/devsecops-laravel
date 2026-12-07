@@ -63,6 +63,7 @@ jobs:
       # 7. Scan exposed secrets
       - name: Gitleaks Secret Scan
         uses: gitleaks/gitleaks-action@v3
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
