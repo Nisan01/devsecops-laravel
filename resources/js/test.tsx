@@ -3,7 +3,7 @@ function insecure() {
     eval("console.log('bad')");
 }
 
-function hardcodedPassword() {
+function hardcodedPassword2() {
     let password = "SuperSecret123";
     return password;
 }
