@@ -28,6 +28,8 @@ jobs:
       # 1. Get source code
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # 2. Setup PHP
       - name: Setup PHP
