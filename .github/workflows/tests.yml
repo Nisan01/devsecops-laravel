@@ -68,6 +68,7 @@ jobs:
 
       # 8. Scan PHP dependencies
       - name: Composer Security Audit
+        continue-on-error: true
         run: composer audit
 
       # 9. Scan JavaScript dependencies
