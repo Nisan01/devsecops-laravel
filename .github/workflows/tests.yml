@@ -84,7 +84,11 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/php p/security-audit
-
+      
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       # 11. Build Frontend
       - name: Build Frontend
